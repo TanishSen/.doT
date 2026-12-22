@@ -90,6 +90,19 @@ test("forgets the oldest messages and still starts with the user", () => {
   assert.ok(contents.length <= 20);
 });
 
+test("keeps a long conversation within a fixed size", () => {
+  const long = Array.from({ length: 19 }, (_, i) => ({ role: i % 2 ? "model" : "user", text: "x".repeat(i % 2 ? 90_000 : 4000) }));
+  const contents = toContents(long);
+  assert.equal(contents[0].role, "user");
+  assert.equal(contents.at(-1).role, "user");
+  assert.ok(contents.reduce((sum, { parts }) => sum + parts[0].text.length, 0) <= 60_000);
+});
+
+test("breaks the stream off when Gemini fails halfway", async () => {
+  gemini([event({ text: "Half an" }), 'data: {"error":{"code":503,"message":"overloaded"}}\r\n\r\n']);
+  await assert.rejects((await ask(hello)).text());
+});
+
 test("explains problems without giving details away", async () => {
   delete process.env.GEMINI_API_KEY;
   assert.equal((await ask(hello)).status, 503);

@@ -4,6 +4,7 @@
   "buildCommand": "",
   "installCommand": "",
   "outputDirectory": "public",
+  "functions": { "api/chat.js": { "supportsCancellation": true } },
   "headers": [
     {
       "source": "/(.*)",
