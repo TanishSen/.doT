@@ -109,7 +109,7 @@ async function ask(text) {
   if (answer.trim()) {
     messages.push({ role: "model", text: answer });
     finish(answer);
-    announce(`.doT: ${item.querySelector(".content").textContent}`);
+    announce(`.doT: ${item.querySelector(".content").innerText}`); // innerText keeps the breaks between blocks
   } else {
     // Without an answer the question is not part of the conversation. Give it back to try again.
     item.remove();
