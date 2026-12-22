@@ -6,6 +6,7 @@ const DEFAULT_MODEL = "gemini-3.8-flash";
 const MAX_MESSAGES = 20; // older ones are forgotten
 const MAX_LENGTH = 4000;
 const MAX_ANSWER = 20_000; // what is repeated of an earlier answer
+const MAX_TOTAL = 60_000; // of the whole conversation, so a long one can't use up the quota
 
 const INSTRUCTIONS =
   "You are .doT, a friendly assistant. Answer clearly and briefly. " +
@@ -27,7 +28,10 @@ export function toContents(messages) {
       (message.role === "model" || message.text.length <= MAX_LENGTH),
   );
   if (!valid || recent.at(-1)?.role !== "user") return null;
-  return recent.map(({ role, text }) => ({ role, parts: [{ text: text.slice(0, MAX_ANSWER) }] }));
+  const contents = recent.map(({ role, text }) => ({ role, parts: [{ text: text.slice(0, MAX_ANSWER) }] }));
+  const size = () => contents.reduce((sum, { parts }) => sum + parts[0].text.length, 0);
+  while (size() > MAX_TOTAL || contents[0].role === "model") contents.shift();
+  return contents;
 }
 
 /** Turns Gemini's event stream into just the text. */
@@ -35,7 +39,13 @@ export function textFromEvents() {
   let buffer = "";
   const read = (line, controller) => {
     if (!line.startsWith("data:")) return;
-    const parts = JSON.parse(line.slice(5)).candidates?.[0]?.content?.parts ?? [];
+    const { error, candidates } = JSON.parse(line.slice(5));
+    if (error) {
+      // Gemini can fail after it has started. Break the stream off, so half an answer isn't taken for a whole one.
+      console.error("Gemini stopped:", error.code, error.message);
+      throw new Error("Gemini stopped");
+    }
+    const parts = candidates?.[0]?.content?.parts ?? [];
     for (const part of parts) {
       if (part.text && !part.thought) controller.enqueue(part.text);
     }

@@ -5,6 +5,8 @@ const form = $("form");
 const prompt = $("prompt");
 const chat = $("chat");
 const send = $("send");
+const REMEMBERED = 20; // how many messages the server looks at
+const SENDERS = { user: "You:", model: ".doT:", error: "Problem:" };
 
 /** The conversation so far: { role: "user" | "model", text }. Kept until the tab is closed. */
 let messages = [];
@@ -21,6 +23,7 @@ function save() {
 function addMessage(role, text = "") {
   const item = $("message").content.cloneNode(true).querySelector("li");
   item.classList.add(role);
+  item.querySelector(".sender").textContent = SENDERS[role];
   const show = (value) => {
     if (role === "model") item.querySelector(".content").replaceChildren(renderMarkdown(value));
     else {
@@ -61,7 +64,7 @@ const toBottom = () => scrollTo(0, document.body.scrollHeight);
 async function ask(text) {
   messages.push({ role: "user", text });
   save();
-  addMessage("user", text);
+  const question = addMessage("user", text).item;
   const { item, show, finish } = addMessage("model");
   item.classList.add("waiting");
   toBottom();
@@ -75,7 +78,7 @@ async function ask(text) {
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages }),
+      body: JSON.stringify({ messages: messages.slice(-REMEMBERED) }),
       signal: controller.signal,
     });
     if (!response.ok) {
@@ -90,9 +93,10 @@ async function ask(text) {
       show(answer);
       if (follow) toBottom();
     }
-    if (!answer) throw new Error("No answer came back. Try asking in another way.");
+    if (!answer.trim()) throw new Error("No answer came back. Try asking in another way.");
   } catch (error) {
     if (chat.contains(item) && !controller.signal.aborted) {
+      answer = ""; // half an answer is not one
       const message = error instanceof TypeError ? "The connection was lost. Please try again." : error.message;
       addMessage("error", message);
       announce(message);
@@ -102,14 +106,16 @@ async function ask(text) {
   // Cleared while it was being written
   if (!chat.contains(item)) return;
   item.classList.remove("waiting");
-  if (answer) {
+  if (answer.trim()) {
     messages.push({ role: "model", text: answer });
     finish(answer);
-    announce("Answer complete");
+    announce(`.doT: ${item.querySelector(".content").textContent}`);
   } else {
     // Without an answer the question is not part of the conversation. Give it back to try again.
     item.remove();
+    question.remove();
     messages.pop();
+    $("welcome").hidden = chat.children.length > 0;
     prompt.value ||= text;
   }
   save();
