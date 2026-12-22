@@ -5,6 +5,7 @@
 const DEFAULT_MODEL = "gemini-3.8-flash";
 const MAX_MESSAGES = 20; // older ones are forgotten
 const MAX_LENGTH = 4000;
+const MAX_ANSWER = 20_000; // what is repeated of an earlier answer
 
 const INSTRUCTIONS =
   "You are .doT, a friendly assistant. Answer clearly and briefly. " +
@@ -26,7 +27,7 @@ export function toContents(messages) {
       (message.role === "model" || message.text.length <= MAX_LENGTH),
   );
   if (!valid || recent.at(-1)?.role !== "user") return null;
-  return recent.map(({ role, text }) => ({ role, parts: [{ text }] }));
+  return recent.map(({ role, text }) => ({ role, parts: [{ text: text.slice(0, MAX_ANSWER) }] }));
 }
 
 /** Turns Gemini's event stream into just the text. */

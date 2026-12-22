@@ -11,6 +11,5 @@
   "engines": {
     "node": ">=22"
   },
-  "author": "TanishSen",
-  "license": "MIT"
+  "author": "TanishSen"
 }
