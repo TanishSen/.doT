@@ -1,128 +1,49 @@
-# .doT - AI Chatbot
+# .doT
 
-A secure AI chatbot application using Google's Gemini API.
+[![CI](https://github.com/TanishSen/.doT/actions/workflows/ci.yml/badge.svg)](https://github.com/TanishSen/.doT/actions/workflows/ci.yml)
 
-## Features
+A small AI chatbot built on Google's Gemini API, in plain JavaScript with no dependencies.
 
-- 🤖 AI-powered conversations using Google Gemini
-- 🔒 Secure API key management using environment variables
-- ⚡ Real-time typing effects for responses
-- 📱 Responsive design
-- 🎨 Clean and modern UI
+**[Open .doT](https://dot-ten.vercel.app)**
 
-## Security Features
+![The .doT start page with four suggested questions](docs/screenshot.webp)
 
-- API key stored securely in `.env` file
-- Backend server handles all API calls
-- No sensitive data exposed to client-side
-- `.gitignore` configured to prevent accidental commits of secrets
+## What it does
 
-## Setup Instructions
+- Answers appear while they are being written, and you can stop one halfway.
+- It remembers the conversation, so you can ask follow-up questions. The chat lives in your browser tab and is gone when you close it.
+- Shows bold text, lists and code blocks, and copies an answer with one click.
+- Light and dark themes, works on phones and with the keyboard.
 
-### Prerequisites
+## How it works
 
-- Node.js (v14 or higher)
-- npm (comes with Node.js)
-
-### Installation
-
-1. **Clone or navigate to the project directory:**
-   ```bash
-   cd "/Users/tanishsen/Desktop/Personal Projects/.doT"
-   ```
-
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-3. **Configure your API key:**
-   - The `.env` file is already created with your API key
-   - **Important:** Never commit the `.env` file to version control
-   - For production, set the `GEMINI_API_KEY` environment variable on your server
-
-4. **Start the development server:**
-   ```bash
-   npm run dev
-   ```
-   Or for production:
-   ```bash
-   npm start
-   ```
-
-5. **Open your browser:**
-   Navigate to `http://localhost:3000` to use the chatbot
-
-## File Structure
-
-```
-.doT/
-├── index.html          # Main HTML file
-├── script.js           # Client-side JavaScript
-├── style.css           # Styling
-├── server.js           # Backend server (handles API calls)
-├── package.json        # Node.js dependencies
-├── .env               # Environment variables (API key)
-├── .gitignore         # Git ignore rules
-└── img/               # Images
-    ├── doT.png
-    ├── user.jpg
-    └── user1.jpg
+```text
+browser  ──messages──▶  api/chat.js  ──▶  Gemini
+         ◀──text stream──  (holds the key)  ◀── events
 ```
 
-## Security Best Practices
+| File | Purpose |
+| --- | --- |
+| `api/chat.js` | The only server code, a Vercel function. Checks the messages, calls Gemini and streams back the text |
+| `public/script.js` | The conversation: sending, streaming, stopping, saving |
+| `public/markdown.js` | Turns an answer into page elements without using HTML from the model |
+| `dev-server.js` | Runs the same thing locally without Vercel |
 
-1. **Environment Variables:** API key is stored in `.env` file
-2. **Backend Proxy:** All API calls go through your backend server
-3. **CORS Protection:** Server configured with appropriate CORS settings
-4. **Git Protection:** `.gitignore` prevents committing sensitive files
-5. **Error Handling:** Proper error handling without exposing sensitive info
+The API key never reaches the browser. The function only accepts requests from its own page, limits how long messages and conversations can be, and doesn't pass on error details. There is no limit per visitor, so set a quota on the key, or a rate limit in Vercel's firewall, before sharing it widely.
 
-## Development vs Production
+## Run it
 
-### Development
-- Uses `nodemon` for auto-restart on file changes
-- Run with `npm run dev`
+You need Node.js 22 or newer and a [Gemini API key](https://aistudio.google.com/apikey).
 
-### Production
-- Run with `npm start`
-- Set environment variables on your hosting platform
-- Consider using PM2 or similar process manager
-
-## Environment Variables
-
-Create a `.env` file in the root directory with:
-
-```
-GEMINI_API_KEY=your_actual_api_key_here
-PORT=3000
+```bash
+git clone https://github.com/TanishSen/.doT.git
+cd .doT
+cp .env.example .env   # then put your key in .env
+npm run dev
 ```
 
-## API Endpoints
+Open <http://localhost:3000>. `npm test` runs the tests, which don't need a key.
 
-- `GET /` - Serves the main application
-- `POST /api/chat` - Handles chat messages securely
+## Deploy
 
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Ensure security best practices are followed
-5. Submit a pull request
-
-## License
-
-MIT License - see LICENSE file for details
-
-## Support
-
-If you encounter any issues, please check:
-1. Node.js is installed and up to date
-2. All dependencies are installed (`npm install`)
-3. The `.env` file exists with your API key
-4. The server is running on the correct port
-
----
-
-**⚠️ Security Notice:** Never commit your `.env` file or expose your API keys in client-side code. Always use a backend server for API calls in production applications.
+Import the repository in Vercel and add `GEMINI_API_KEY` under Settings → Environment Variables. `GEMINI_MODEL` is optional and picks another [Gemini model](https://ai.google.dev/gemini-api/docs/models).

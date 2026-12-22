@@ -1,22 +1,16 @@
 {
   "name": "dot-chatbot",
-  "version": "1.0.0",
-  "description": "A secure chatbot application with .doT",
-  "main": "server.js",
+  "version": "2.0.0",
+  "description": "A small AI chatbot built on the Gemini API",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "start": "node server.js",
-    "dev": "nodemon server.js"
+    "dev": "node --watch --env-file-if-exists=.env dev-server.js",
+    "test": "node --test"
   },
-  "dependencies": {
-    "express": "^4.18.2",
-    "cors": "^2.8.5",
-    "dotenv": "^16.3.1",
-    "node-fetch": "^3.3.2"
+  "engines": {
+    "node": ">=22"
   },
-  "devDependencies": {
-    "nodemon": "^3.0.1"
-  },
-  "keywords": ["chatbot", "gemini", "ai"],
   "author": "TanishSen",
   "license": "MIT"
 }

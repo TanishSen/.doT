@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>.doT: a small AI chatbot</title>
+    <meta name="description" content="Ask .doT anything. A small AI chatbot built on the Gemini API." />
+    <link rel="icon" type="image/png" href="img/doT.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="theme.js"></script>
+    <script type="module" src="script.js"></script>
+  </head>
+  <body>
+    <svg hidden xmlns="http://www.w3.org/2000/svg">
+      <symbol id="icon-games" viewBox="0 0 24 24"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01M17 5H7a5 5 0 0 0-5 5l-.5 6a2.7 2.7 0 0 0 5 1.5L8 15h8l1.5 2.5a2.7 2.7 0 0 0 5-1.5L22 10a5 5 0 0 0-5-5z" /></symbol>
+      <symbol id="icon-idea" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M15 14c.2-1 .7-1.7 1.5-2.5A5.5 5.5 0 0 0 18 8 6 6 0 0 0 6 8c0 1.5.5 2.5 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /></symbol>
+      <symbol id="icon-food" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7" /></symbol>
+      <symbol id="icon-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6" /></symbol>
+      <symbol id="icon-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7zM22 2 11 13" /></symbol>
+      <symbol id="icon-stop" viewBox="0 0 24 24"><path d="M7 7h10v10H7z" /></symbol>
+      <symbol id="icon-theme" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" /></symbol>
+      <symbol id="icon-clear" viewBox="0 0 24 24"><path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6" /></symbol>
+      <symbol id="icon-copy" viewBox="0 0 24 24"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2zM4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2" /></symbol>
+    </svg>
+
+    <main>
+      <header id="welcome">
+        <h1>.doT</h1>
+        <p class="subtitle">Need a thought? Just ask .doT!</p>
+        <ul class="suggestions">
+          <li><button type="button"><span>Suggest a game night with my friends that nobody finds boring</span><svg class="icon"><use href="#icon-games" /></svg></button></li>
+          <li><button type="button"><span>Give me three quick ways to get better at public speaking</span><svg class="icon"><use href="#icon-idea" /></svg></button></li>
+          <li><button type="button"><span>How do I cook biryani with very little oil?</span><svg class="icon"><use href="#icon-food" /></svg></button></li>
+          <li><button type="button"><span>Write JavaScript that adds up n numbers</span><svg class="icon"><use href="#icon-code" /></svg></button></li>
+        </ul>
+      </header>
+      <ol id="chat" aria-label="Conversation"></ol>
+      <p id="status" class="sr-only" role="status"></p>
+    </main>
+
+    <footer>
+      <form id="form">
+        <label for="prompt" class="sr-only">Your message</label>
+        <div class="prompt">
+          <textarea id="prompt" rows="1" maxlength="4000" placeholder="Ask .doT something" autofocus></textarea>
+          <button id="send" type="submit" aria-label="Send"><svg class="icon"><use href="#icon-send" /></svg></button>
+        </div>
+        <button id="theme-button" type="button" aria-label="Switch between light and dark"><svg class="icon"><use href="#icon-theme" /></svg></button>
+        <button id="clear-button" type="button" aria-label="Clear the conversation"><svg class="icon"><use href="#icon-clear" /></svg></button>
+      </form>
+      <p class="disclaimer">.doT can be wrong, so double-check anything important.</p>
+    </footer>
+
+    <template id="message">
+      <li class="message">
+        <div class="content"></div>
+        <button type="button" class="copy" aria-label="Copy the answer" hidden><svg class="icon"><use href="#icon-copy" /></svg></button>
+      </li>
+    </template>
+  </body>
+</html>
